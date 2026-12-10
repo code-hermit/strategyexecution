@@ -42,6 +42,15 @@ class StraddleTests(unittest.TestCase):
         self.assertFalse(any('NO SL' in r for r in red))
         self.assertTrue(any('CRITICAL' in r for r in red))  # the alert itself stays until acknowledged
 
+    def test_broker_outage_is_red_until_reads_work_again(self):
+        # 2026-12-09: AliceBlue 500s; CRITICAL at 12:04:15, 'broker reads working again' at 12:04:21
+        evs = events('exec_rsv_adjust_sl_SENSEX_2026-12-09.log', '2026-12-09', '12:04:20')
+        red, _, _ = check(SENSEX, evs, at('2026-12-09', '12:04'))
+        self.assertTrue(any('no successful broker check' in r for r in red))
+        evs = events('exec_rsv_adjust_sl_SENSEX_2026-12-09.log', '2026-12-09', '12:49:00')
+        red, _, _ = check(SENSEX, evs, at('2026-12-09', '12:49'))
+        self.assertEqual(red, [])
+
     def test_silent_log_is_red(self):
         evs = events('exec_rsv_adjust_sl_NIFTY_2026-11-05.log', '2026-11-05', '10:16:00')
         red, _, _ = check(NIFTY, evs, at('2026-11-05', '11:30'))

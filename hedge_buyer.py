@@ -129,11 +129,11 @@ STATE_FILE = os.path.join(os.path.dirname(__file__), 'hedge_buyer_state.json')  
 # freeze_qty = exchange max quantity per order (larger orders are sliced).
 CFG = {
     'NIFTY': dict(
-        lots=5, strike_interval=50, aliceblue_exchange='NFO', zerodha_exchange='NFO',
+        lots=6, strike_interval=50, aliceblue_exchange='NFO', zerodha_exchange='NFO',
         spot='NSE:NIFTY 50', min_distance=250, max_distance=2000, min_volume=200_000, freeze_qty=1800,
     ),
     'SENSEX': dict(
-        lots=5, strike_interval=100, aliceblue_exchange='BFO', zerodha_exchange='BFO',
+        lots=6, strike_interval=100, aliceblue_exchange='BFO', zerodha_exchange='BFO',
         spot='BSE:SENSEX', min_distance=600, max_distance=6000, min_volume=20_000, freeze_qty=1000,
     ),
 }

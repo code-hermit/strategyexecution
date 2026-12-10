@@ -175,8 +175,11 @@ def check(strategy, events, now):
     if not events:
         late = now >= _at(now, strategy.first_log_by)
         return (['no log lines today - strategy did not start'] if late else []), [], 'waiting to start'
+    # A broker-outage alert is over once the script logs that reads work again (exec_rsv_adjust_sl.py).
+    recovered = max((t for t, _, msg in events if 'broker reads working again' in msg), default=None)
     red = [f'{t:%H:%M:%S} {level}: {msg.splitlines()[0][:220]}' for t, level, msg in events
-           if level in ('ERROR', 'CRITICAL') and 'DAILY LOSS LIMIT' not in msg]
+           if level in ('ERROR', 'CRITICAL') and 'DAILY LOSS LIMIT' not in msg
+           and not ('no successful broker check' in msg and recovered and t < recovered)]
     amber = [f'{t:%H:%M:%S} {msg.splitlines()[0][:220]}' for t, level, msg in events if level == 'WARNING']
     state_red, status, finished = STATUS_FNS[strategy.kind](events, now)
     last = events[-1][0]
